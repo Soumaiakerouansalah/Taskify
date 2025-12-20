@@ -1,0 +1,112 @@
+<div class="min-h-screen flex items-center justify-center bg-purple-50 px-4 py-8">
+  <div class="grid md:grid-cols-2 gap-12 max-w-6xl w-full items-center bg-white p-8 rounded-2xl shadow-2xl">
+
+    <!-- Login Form -->
+    
+    <div class="w-full max-w-md mx-auto">
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-8">
+
+        <div>
+          <h2 class="text-4xl font-bold text-purple-700 mb-2">Welcome back 👋</h2>
+          <p class="text-slate-600 text-sm">Please sign in to continue</p>
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="loginErrorMessage" class="text-red-600 font-semibold text-sm">
+          {{ loginErrorMessage }}
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+          <input
+            type="email"
+            formControlName="email"
+            class="w-full border border-purple-300 rounded-lg px-4 py-3 text-sm
+                   focus:outline-none focus:ring-2 focus:ring-purple-500"
+            placeholder="you@example.com"
+          />
+        </div>
+
+
+
+
+        <!-- Password -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+          <div class="relative">
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              class="w-full border border-purple-300 rounded-lg px-4 py-3 text-sm
+                     focus:outline-none focus:ring-2 focus:ring-purple-500"
+              placeholder="••••••••"
+            />
+
+            <!-- Toggle password -->
+            <svg
+              (click)="togglePasswordVisibility()"
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-5 h-5 absolute right-4 top-3.5 text-purple-400 cursor-pointer"
+              viewBox="0 0 128 128"
+              fill="currentColor"
+            >
+              <path
+                d="M64 104C22.127 104 1.367 67.496.504 65.943a4 4 0 0 1 0-3.887C1.367 60.504 22.127 24 64 24s62.633 36.504 63.496 38.057a4 4 0 0 1 0 3.887C126.633 67.496 105.873 104 64 104z"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Remember me -->
+        <div class="flex items-center text-sm">
+          <label class="flex items-center space-x-2">
+            <input
+              type="checkbox"
+              formControlName="rememberMe"
+              class="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+            />
+            <span class="text-slate-600">Remember me</span>
+          </label>
+        </div>
+
+        <!-- Submit -->
+        <div>
+          <button
+            type="submit"
+            [disabled]="loginForm.invalid || isLoading"
+            class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3
+                   rounded-lg text-sm font-semibold transition duration-300
+                   shadow-md flex items-center justify-center"
+          >
+            <ng-container *ngIf="!isLoading; else loading">
+              Sign In
+            </ng-container>
+
+            <ng-template #loading>
+              <svg class="animate-spin h-5 w-5 mr-2 text-white"
+                   xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10"
+                        stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor"
+                      d="M4 12a8 8 0 018-8v8z"></path>
+              </svg>
+              Signing in...
+            </ng-template>
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Image -->
+    <div class="hidden md:block">
+      <img
+        src="login.jpg"
+        alt="Login illustration"
+        class="rounded-xl shadow-md object-cover w-full h-auto"
+      />
+    </div>
+
+  </div>
+</div>
