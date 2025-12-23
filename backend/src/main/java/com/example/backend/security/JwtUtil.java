@@ -20,7 +20,6 @@ public class JwtUtil {
         key = Keys.secretKeyFor(SignatureAlgorithm.HS256); // clé sécurisée
     }
 
-    // Génère un token JWT avec l'email
     public String generateToken(String email) {
         return Jwts.builder()
                 .setSubject(email)
@@ -40,13 +39,11 @@ public class JwtUtil {
         }
     }
 
-    // Extrait l'email depuis le token
     public String extractEmail(String token) {
         return Jwts.parserBuilder().setSigningKey(key).build()
                 .parseClaimsJws(token).getBody().getSubject();
     }
 
-    // Extrait l'email depuis la requête HTTP
     public String extractEmailFromRequest(HttpServletRequest request) {
         String authHeader = request.getHeader("Authorization");
         if (authHeader != null && authHeader.startsWith("Bearer ")) {

@@ -22,7 +22,7 @@ FROM nginx:stable-alpine
 RUN rm -rf /usr/share/nginx/html/*
 
 # Copier le build Angular dans Nginx
-COPY --from=build /app/dist/frontend /usr/share/nginx/html
+COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html
 
 # Copier la config Nginx
 COPY nginx.conf /etc/nginx/conf.d/default.conf

@@ -1,38 +1,44 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
 import { Project, ProjectService } from '../../services/ProjectService/project-service';
 import { TaskService } from '../../services/Task/task';
 import { Task } from '../../models/task.model';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-project-detail',
   templateUrl: './project-detail-component.html',
-  styleUrls: ['./project-detail-component.css'], // Décommentez pour utiliser le CSS
+  styleUrls: ['./project-detail-component.css'],
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-  ],
+  imports: [CommonModule, FormsModule],
 })
 export class ProjectDetailComponent implements OnInit {
+
   project!: Project;
+
   tasks: Task[] = [];
+  filteredTasks: Task[] = [];
+
   newTask: Partial<Task> = {
     title: '',
     description: '',
     dueDate: undefined,
     completed: false
   };
+
+  searchTerm: string = '';
+  filterStatus: 'all' | 'completed' | 'pending' = 'all';
+
   successMessage = '';
   errorMessage = '';
   progress = 0;
-  showAddTask = false; // Pour afficher/masquer le formulaire
+  showAddTask = false;
 
   constructor(
     private route: ActivatedRoute,
-    private router: Router, // Ajouté pour la navigation
+    private router: Router,
     private projectService: ProjectService,
     private taskService: TaskService
   ) {}
@@ -43,17 +49,15 @@ export class ProjectDetailComponent implements OnInit {
       this.loadProject(projectId);
       this.loadTasks(projectId);
     } else {
-      this.errorMessage = 'ID du projet invalide';
+      this.errorMessage = 'Invalid project ID';
     }
   }
 
   loadProject(id: number) {
     this.projectService.getProjectById(id).subscribe({
-      next: (data) => {
-        this.project = data;
-      },
-      error: (err) => {
-        this.errorMessage = 'Erreur lors du chargement du projet';
+      next: data => this.project = data,
+      error: err => {
+        this.errorMessage = 'Error loading project';
         console.error(err);
       }
     });
@@ -61,102 +65,103 @@ export class ProjectDetailComponent implements OnInit {
 
   loadTasks(projectId: number) {
     this.taskService.getTasksByProject(projectId).subscribe({
-      next: (data) => {
+      next: data => {
         this.tasks = data;
+        this.applyFilters();
         this.calculateProgress();
       },
-      error: (err) => {
-        this.errorMessage = 'Erreur lors du chargement des tâches';
+      error: err => {
+        this.errorMessage = 'Error loading tasks';
         console.error(err);
       }
     });
   }
 
-  // Nouvelle méthode pour basculer l'affichage du formulaire
   toggleAddTask() {
     this.showAddTask = !this.showAddTask;
-    // Réinitialiser les messages quand on ouvre/ferme le formulaire
-    if (this.showAddTask) {
-      this.successMessage = '';
-      this.errorMessage = '';
-    }
+    this.successMessage = '';
+    this.errorMessage = '';
   }
 
   addTask() {
     if (!this.project || !this.newTask.title) {
-      this.errorMessage = 'Le titre de la tâche est requis';
+      this.errorMessage = 'Task title is required';
       return;
     }
 
     this.taskService.createTask(this.project.id!, this.newTask).subscribe({
-      next: (task) => {
+      next: task => {
         this.tasks.push(task);
-        // Réinitialiser le formulaire
+        this.applyFilters();
+        this.calculateProgress();
+
         this.newTask = {
           title: '',
           description: '',
           dueDate: undefined,
           completed: false
         };
-        this.successMessage = 'Tâche ajoutée avec succès!';
-        this.errorMessage = '';
-        this.showAddTask = false; // Fermer le formulaire après ajout
-        this.calculateProgress();
-        
-        // Effacer le message après 3 secondes
-        setTimeout(() => {
-          this.successMessage = '';
-        }, 3000);
+
+        this.successMessage = 'Task added successfully';
+        this.showAddTask = false;
+
+        setTimeout(() => this.successMessage = '', 3000);
       },
-      error: (err) => {
-        this.errorMessage = 'Erreur lors de l\'ajout de la tâche';
-        this.successMessage = '';
+      error: err => {
+        this.errorMessage = 'Error adding task';
         console.error(err);
       }
     });
   }
 
-markTaskCompleted(task: Task) {
-  if (!task.id || task.completed) return; // si pas d'id ou déjà terminée, on ne fait rien
+  markTaskCompleted(task: Task) {
+    if (!task.id || task.completed) return;
 
-  this.taskService.updateTask(task.id).subscribe({
-    next: () => {
-      // mettre à jour localement seulement après succès
-      task.completed = true;
-      this.calculateProgress();
-      this.successMessage = 'Tâche marquée comme terminée';
-      setTimeout(() => this.successMessage = '', 2000);
-    },
-    error: (err) => {
-      this.errorMessage = 'Erreur lors de la mise à jour';
-      console.error(err);
-      setTimeout(() => this.errorMessage = '', 3000);
-    }
-  });
-}
-
+    this.taskService.updateTask(task.id).subscribe({
+      next: () => {
+        task.completed = true;
+        this.applyFilters();
+        this.calculateProgress();
+        this.successMessage = 'Task marked as completed';
+        setTimeout(() => this.successMessage = '', 2000);
+      },
+      error: err => {
+        this.errorMessage = 'Error updating task';
+        console.error(err);
+      }
+    });
+  }
 
   deleteTask(taskId: number) {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer cette tâche ?')) return;
+    if (!confirm('Are you sure you want to delete this task?')) return;
 
     this.taskService.deleteTask(taskId).subscribe({
       next: () => {
         this.tasks = this.tasks.filter(t => t.id !== taskId);
-        this.successMessage = 'Tâche supprimée avec succès';
+        this.applyFilters();
         this.calculateProgress();
-        
-        setTimeout(() => {
-          this.successMessage = '';
-        }, 3000);
+        this.successMessage = 'Task deleted successfully';
+        setTimeout(() => this.successMessage = '', 3000);
       },
-      error: (err) => {
-        this.errorMessage = 'Erreur lors de la suppression de la tâche';
+      error: err => {
+        this.errorMessage = 'Error deleting task';
         console.error(err);
-        
-        setTimeout(() => {
-          this.errorMessage = '';
-        }, 3000);
       }
+    });
+  }
+
+  applyFilters() {
+    this.filteredTasks = this.tasks.filter(task => {
+      const matchesSearch =
+        task.title.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        (task.description ?? '').toLowerCase().includes(this.searchTerm.toLowerCase());
+
+      const matchesStatus =
+        this.filterStatus === 'all' ||
+        (this.filterStatus === 'completed' && task.completed) ||
+        (this.filterStatus === 'pending' && !task.completed);
+
+      return matchesSearch && matchesStatus;
     });
   }
 
@@ -166,13 +171,11 @@ markTaskCompleted(task: Task) {
       : 0;
   }
 
-  // Nouvelle méthode pour obtenir le nombre de tâches complétées
   getCompletedTasksCount(): number {
     return this.tasks.filter(t => t.completed).length;
   }
 
-  // Nouvelle méthode pour revenir à la liste des projets
   goBack() {
-    this.router.navigate(['/projects']); // Ajustez le chemin selon votre routing
+    this.router.navigate(['/projects']);
   }
 }

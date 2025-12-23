@@ -7,5 +7,5 @@ export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
   { path: 'projects', component: ProjectComponent },
-  { path: 'project/:id', component: ProjectDetailComponent }, // <-- route detail projet
+  { path: 'project/:id', component: ProjectDetailComponent },
 ];

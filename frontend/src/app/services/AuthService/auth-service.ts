@@ -32,8 +32,8 @@ getUser(): any | null {
 
   logout(): void {
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.removeItem('user');   // supprime les infos utilisateur
-      localStorage.removeItem('token');  // supprime le token si présent
+      localStorage.removeItem('user');  
+      localStorage.removeItem('token');  
     }
   }
 

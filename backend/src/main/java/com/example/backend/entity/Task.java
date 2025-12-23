@@ -29,5 +29,4 @@ public class Task {
     @JsonIgnore
     private Project project;
 
-    // getters & setters
 }

@@ -45,7 +45,7 @@ export class LoginComponent {
 
     this.authService.login(email, password).subscribe({
       next: (res) => {
-        console.log("hiii")
+    
         this.isLoading = false;
         localStorage.setItem('token', res.token);
         localStorage.setItem('user', JSON.stringify(res.user));

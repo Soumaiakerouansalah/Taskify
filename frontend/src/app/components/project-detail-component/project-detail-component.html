@@ -1,161 +1,180 @@
-<div class="container">
-  <div *ngIf="project">
-    <!-- Header avec titre et description -->
-    <div class="project-header">
-      <div class="header-content">
-        <button class="btn-back" (click)="goBack()">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="19" y1="12" x2="5" y2="12"></line>
-            <polyline points="12 19 5 12 12 5"></polyline>
-          </svg>
-          Retour
-        </button>
-        <div class="project-info">
-          <h1 class="project-title">{{ project.title }}</h1>
-          <p class="project-description">{{ project.description }}</p>
+<div class="min-h-screen bg-purple-50 p-4 md:p-8">
+  <div class="max-w-4xl mx-auto">
+    <div *ngIf="project">
+
+      <div class="bg-white rounded-2xl p-6 md:p-8 mb-6 shadow-lg">
+
+  
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+
+          <button
+            (click)="goBack()"
+            class="inline-flex items-center px-4 py-2 bg-gray-100 rounded-lg text-sm">
+            ← Back
+          </button>
+
+       
+          <div class="flex gap-4 text-sm">
+            <div class="flex items-center gap-2 bg-purple-50 px-4 py-2 rounded-lg">
+              <span class="text-gray-600">Total:</span>
+              <span class="font-semibold text-purple-600">
+                {{ tasks.length }}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2 bg-violet-50 px-4 py-2 rounded-lg">
+              <span class="text-gray-600">Completed:</span>
+              <span class="font-semibold text-violet-500">
+                {{ getCompletedTasksCount() }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+      
+        <h1 class="text-3xl font-bold mb-2">{{ project.title }}</h1>
+        <p class="text-gray-600 mb-4">{{ project.description }}</p>
+
+    
+        <div>
+          <div class="flex justify-between mb-2">
+            <span>Progress</span>
+            <span class="font-bold">{{ progress }}%</span>
+          </div>
+          <div class="w-full h-3 bg-gray-200 rounded-full">
+            <div
+              class="h-full bg-indigo-500 rounded-full transition-all"
+              [style.width.%]="progress">
+            </div>
+          </div>
+          <p class="text-sm text-gray-500 mt-2">
+            {{ getCompletedTasksCount() }} / {{ tasks.length }} tasks completed
+          </p>
         </div>
       </div>
 
-      <!-- Barre de progression -->
-      <div class="progress-section">
-        <div class="progress-header">
-          <span class="progress-label">Progression</span>
-          <span class="progress-percentage">{{ progress }}%</span>
-        </div>
-        <div class="progress-bar-container">
-          <div class="progress-bar-fill" [style.width.%]="progress"></div>
-        </div>
-        <p class="progress-info">{{ getCompletedTasksCount() }} sur {{ tasks.length }} tâches terminées</p>
-      </div>
-    </div>
-
-    <!-- Messages -->
-    <div *ngIf="successMessage" class="alert alert-success">
-      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="20 6 9 17 4 12"></polyline>
-      </svg>
-      {{ successMessage }}
-    </div>
-
-    <div *ngIf="errorMessage" class="alert alert-error">
-      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="15" y1="9" x2="9" y2="15"></line>
-        <line x1="9" y1="9" x2="15" y2="15"></line>
-      </svg>
-      {{ errorMessage }}
-    </div>
-
-    <!-- Section des tâches -->
-    <div class="tasks-section">
-      <div class="section-header">
-        <h2>Tâches</h2>
-        <button class="btn-add" (click)="toggleAddTask()">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          Nouvelle tâche
-        </button>
+ 
+      <div *ngIf="successMessage" class="bg-green-100 p-3 rounded mb-4">
+        {{ successMessage }}
       </div>
 
-      <!-- Formulaire d'ajout de tâche -->
-      <div *ngIf="showAddTask" class="add-task-form">
-        <form (ngSubmit)="addTask()">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="taskTitle">Titre de la tâche</label>
-              <input 
-                type="text" 
-                id="taskTitle" 
-                class="form-control" 
-                placeholder="Ex: Créer la page d'accueil" 
-                [(ngModel)]="newTask.title" 
-                name="title" 
-                required
-              >
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="taskDescription">Description</label>
-              <textarea 
-                id="taskDescription" 
-                class="form-control" 
-                placeholder="Décrivez la tâche..." 
-                [(ngModel)]="newTask.description" 
-                name="description"
-                rows="3"
-              ></textarea>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="taskDueDate">Date d'échéance</label>
-              <input 
-                type="date" 
-                id="taskDueDate" 
-                class="form-control" 
-                [(ngModel)]="newTask.dueDate" 
-                name="dueDate"
-              >
-            </div>
-          </div>
-
-          <div class="form-actions">
-            <button type="button" class="btn-secondary" (click)="toggleAddTask()">Annuler</button>
-            <button type="submit" class="btn-primary">Ajouter la tâche</button>
-          </div>
-        </form>
+      <div *ngIf="errorMessage" class="bg-red-100 p-3 rounded mb-4">
+        {{ errorMessage }}
       </div>
 
-      <!-- Liste des tâches -->
-      <div *ngIf="tasks.length === 0" class="empty-tasks">
-        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 11 12 14 22 4"></polyline>
-          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-        </svg>
-        <p>Aucune tâche pour le moment</p>
-        <button class="btn-primary" (click)="toggleAddTask()">Créer une tâche</button>
-      </div>
+    
+      <div class="bg-white rounded-2xl p-6 shadow-lg">
 
-      <div *ngIf="tasks.length > 0" class="tasks-list">
-        <div *ngFor="let task of tasks" class="task-item" [class.completed]="task.completed">
-          <div class="task-checkbox">
-           <input 
-  type="checkbox" 
-  [id]="'task-' + task.id" 
-  [checked]="task.completed" 
-  [disabled]="task.completed"  
-  (change)="markTaskCompleted(task)"
->
+    
+        <div class="flex flex-col md:flex-row gap-4 mb-6">
+          <input
+            type="text"
+            placeholder="Search for a task..."
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="applyFilters()"
+            class="w-full md:w-1/2 px-4 py-2 border rounded-lg"
+          />
 
-            <label [for]="'task-' + task.id"></label>
-          </div>
+          <select
+            [(ngModel)]="filterStatus"
+            (change)="applyFilters()"
+            class="w-full md:w-1/4 px-4 py-2 border rounded-lg">
+            <option value="all">All</option>
+            <option value="completed">Completed</option>
+            <option value="pending">Pending</option>
+          </select>
 
-          <div class="task-content">
-            <h3 class="task-title">{{ task.title }}</h3>
-            <p class="task-description" *ngIf="task.description">{{ task.description }}</p>
-            <div class="task-meta" *ngIf="task.dueDate">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-              {{ task.dueDate | date:'dd/MM/yyyy' }}
-            </div>
-          </div>
-
-          <button class="btn-delete-task" (click)="deleteTask(task.id)" title="Supprimer">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="3 6 5 6 21 6"></polyline>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-            </svg>
+          <button
+            (click)="toggleAddTask()"
+            class="px-5 py-2 bg-indigo-500 text-white rounded-lg">
+            + New Task
           </button>
         </div>
+
+      
+        <div *ngIf="showAddTask" class="mb-6 border p-4 rounded-lg bg-gray-50">
+          <form (ngSubmit)="addTask()">
+            <input
+              type="text"
+              placeholder="Title"
+              [(ngModel)]="newTask.title"
+              name="title"
+              required
+              class="w-full mb-3 px-3 py-2 border rounded">
+
+            <textarea
+              placeholder="Description"
+              [(ngModel)]="newTask.description"
+              name="description"
+              class="w-full mb-3 px-3 py-2 border rounded"></textarea>
+
+            <input
+              type="date"
+              [(ngModel)]="newTask.dueDate"
+              name="dueDate"
+              class="w-full mb-3 px-3 py-2 border rounded">
+
+          <button
+  class="px-5 py-2 bg-indigo-500 text-white rounded-lg">
+  Add
+</button>
+
+          </form>
+        </div>
+
+        <div *ngIf="filteredTasks.length === 0" class="text-center text-gray-400 py-6">
+          No tasks found
+        </div>
+
+       
+        <div *ngFor="let task of filteredTasks"
+             class="flex justify-between items-start p-4 mb-3 border rounded"
+             [class.opacity-60]="task.completed">
+
+          <div>
+            <h3 class="font-semibold" [class.line-through]="task.completed">
+              {{ task.title }}
+            </h3>
+            <p class="text-sm text-gray-600">{{ task.description }}</p>
+            <small *ngIf="task.dueDate" class="text-gray-400">
+              {{ task.dueDate | date:'MM/dd/yyyy' }}
+            </small>
+          </div>
+
+          <div class="flex gap-3 items-center">
+
+          
+            
+            <label class="flex items-center gap-2 cursor-pointer text-sm text-gray-600">
+              <input
+                type="checkbox"
+                [checked]="task.completed"
+                [disabled]="task.completed"
+                (change)="markTaskCompleted(task)"
+                class="w-4 h-4"
+              >
+              <span *ngIf="!task.completed">Complete</span>
+              <span *ngIf="task.completed" class="text-violet-500 font-medium">
+                Completed ✔
+              </span>
+            </label>
+
+      
+            <button
+              class="p-2 text-gray-400 hover:bg-red-50 hover:text-red-600 rounded-md"
+              (click)="deleteTask(task.id)"
+              title="Delete">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                   viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </button>
+
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
